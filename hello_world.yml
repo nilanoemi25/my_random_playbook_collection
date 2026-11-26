@@ -5,4 +5,21 @@
   tasks:
     - name: Say Hello
       ansible.builtin.debug:
-        msg: "Hello from Linux EC2! Connection successful. {{ myvar }}"
+        msg: "Hello from Linux EC2! Connection successful." 
+        
+    - name: Display AAP-injected EE variables
+      ansible.builtin.debug:
+        msg:
+          - "AAP EE Name: {{ awx_execution_environment | default('Not set') }}"
+          - "Job ID: {{ awx_job_id | default('Not set') }}"
+
+    - name: Read Podman container runtime metadata (/run/.containerenv)
+      ansible.builtin.slurp:
+        src: /run/.containerenv
+      register: containerenv_raw
+      ignore_errors: true
+
+    - name: Show resolved image name and ID from container runtime
+      ansible.builtin.debug:
+        msg: "{{ (containerenv_raw.content | b64decode).splitlines() }}"
+      when: containerenv_raw is succeeded 
